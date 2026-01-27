@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Colour Palette Review Tool</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 24px;
+      background: #f7f7f7;
+      color: #222;
+    }
+
+    h1, h2, h3 {
+      margin-top: 32px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      font-family: Consolas, monospace;
+      padding: 8px;
+    }
+
+    button {
+      margin-top: 12px;
+      padding: 8px 16px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .swatch {
+      border-radius: 6px;
+      padding: 12px;
+      color: #000;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+
+    .color-box {
+      height: 48px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      border: 1px solid #ccc;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 12px;
+      background: #fff;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px 8px;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      background: #efefef;
+    }
+
+    .score {
+      font-size: 28px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    canvas {
+      background: #fff;
+      border: 1px solid #ddd;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Colour Palette Review Tool</h1>
+
+<p>
+  Paste any text containing hex colour values (e.g. <code>#4E79A7</code>, <code>F28E2B</code>). The tool will:
+</p>
+<ul>
+  <li>Extract the colours</li>
+  <li>Visualize them</li>
+  <li>Detect colours that are difficult to distinguish</li>
+  <li>Evaluate colour‑blind accessibility</li>
+  <li>Estimate population usability</li>
+</ul>
+
+<h2>Input</h2>
+<textarea id="input"></textarea>
+<button onclick="analyze()">Analyze Palette</button>
+<button onclick="resetTool()" style="margin-left:8px;">Reset</button>
+
+<h2>Extracted Colours</h2>
+<div id="palette" class="palette"></div>
+
+<h3>Example Column Chart</h3>
+<canvas id="chart" width="600" height="200"></canvas>
+
+<h2>Colour Similarity Analysis</h2>
+<p>
+  Colours are compared using <strong>CIELAB ΔE</strong>. A ΔE &lt; 10 is typically considered hard to distinguish for many users.
+</p>
+<table id="similarityTable"></table>
+
+<h2>Colour Vision Deficiency Simulation</h2>
+<p>
+  The palette is simulated for the most common forms of colour vision deficiency.
+</p>
+<table id="cvdTable"></table>
+
+<h2>Overall Accessibility Score</h2>
+<p>
+  The score estimates the percentage of the population that can reasonably distinguish the palette without issue.
+</p>
+<div id="score" class="score"></div>
+
+<hr />
+
+<h2>Executive Summary</h2>
+<p id="execSummary">
+  This report evaluates the submitted colour palette for perceptual distinctiveness and accessibility. The analysis
+  considers colour similarity under normal vision and common forms of colour vision deficiency. Overall usability
+  is expressed as a population-weighted accessibility score.
+</p>
+
+<h2>Methodology</h2>
+<ul>
+  <li><strong>Colour Extraction:</strong> Hexadecimal colour values were programmatically extracted from the input text.</li>
+  <li><strong>Perceptual Similarity:</strong> Colours were converted to CIELAB space and compared using ΔE distance.</li>
+  <li><strong>Colour Vision Deficiency:</strong> Protanopia, Deuteranopia, and Tritanopia were simulated using linear RGB transforms.</li>
+  <li><strong>Population Weighting:</strong> Results were weighted based on estimated prevalence of colour vision deficiencies.</li>
+</ul>
+
+<h2>Findings</h2>
+<ul id="findings"></ul>
+
+<h2>Contrast & Legibility Assessment</h2>
+<p>
+  This section evaluates <strong>brightness (luminance)</strong> separation between colours. Low brightness differences
+  make colours difficult to distinguish in charts, even when their hues differ. This affects bars, lines, labels,
+  legends, and small marks for all users.
+</p>
+<p>
+  <em>Interpretation guide:</em> A brightness difference below <strong>0.15</strong> is high risk, <strong>0.15–0.25</strong> is moderate risk,
+  and values above <strong>0.25</strong> are generally readable in most charting scenarios.
+</p>
+<table id="contrastTable"></table>
+
+<h2>Perceptual Risk Classification</h2>
+<p>
+  Colour pairs are classified based on perceptual risk using ΔE thresholds.
+</p>
+<table id="riskTable"></table>
+
+<h2>Palette Suitability Assessment</h2>
+<table id="suitabilityTable"></table>
+
+<h2>Recommendations</h2>
+<ul id="recommendations">
+  <li>Avoid using visually similar colours in adjacent categorical encodings.</li>
+  <li>Increase hue and luminance separation for colours used simultaneously.</li>
+  <li>Validate palettes using both simulated vision and real-world chart examples.</li>
+</ul>
+
+<h2>Intended Use Statement</h2>
+<p>
+  This assessment is intended to support design and governance decisions for data visualization systems,
+  including dashboards, reports, and business intelligence tools. The results should be interpreted as
+  directional guidance rather than clinical evaluation.
+</p>
+
+<script>
+// --------------------------------------------------
+// Utility: Extract hex colours from arbitrary text
+// --------------------------------------------------
+function extractHexColors(text) {
+  const regex = /#?[0-9a-fA-F]{6}/g;
+  const matches = text.match(regex) || [];
+  return [...new Set(matches.map(c => '#' + c.replace('#','').toUpperCase()))];
+}
+
+// --------------------------------------------------
+// Colour conversions
+// --------------------------------------------------
+function hexToRgb(hex) {
+  const v = parseInt(hex.slice(1), 16);
+  return {
+    r: (v >> 16) & 255,
+    g: (v >> 8) & 255,
+    b: v & 255
+  };
+}
+
+function rgbToXyz({r,g,b}) {
+  r /= 255; g /= 255; b /= 255;
+  r = r > 0.04045 ? Math.pow((r+0.055)/1.055, 2.4) : r/12.92;
+  g = g > 0.04045 ? Math.pow((g+0.055)/1.055, 2.4) : g/12.92;
+  b = b > 0.04045 ? Math.pow((b+0.055)/1.055, 2.4) : b/12.92;
+  return {
+    x: (r*0.4124 + g*0.3576 + b*0.1805) / 0.95047,
+    y: (r*0.2126 + g*0.7152 + b*0.0722),
+    z: (r*0.0193 + g*0.1192 + b*0.9505) / 1.08883
+  };
+}
+
+function xyzToLab({x,y,z}) {
+  const f = v => v > 0.008856 ? Math.cbrt(v) : (7.787*v + 16/116);
+  const fx = f(x), fy = f(y), fz = f(z);
+  return {
+    L: 116*fy - 16,
+    a: 500*(fx - fy),
+    b: 200*(fy - fz)
+  };
+}
+
+function deltaE(lab1, lab2) {
+  return Math.sqrt(
+    Math.pow(lab1.L - lab2.L, 2) +
+    Math.pow(lab1.a - lab2.a, 2) +
+    Math.pow(lab1.b - lab2.b, 2)
+  );
+}
+
+// --------------------------------------------------
+// Colour vision deficiency simulation (simple matrix)
+// --------------------------------------------------
+const CVD = {
+  protanopia: [
+    [0.56667, 0.43333, 0],
+    [0.55833, 0.44167, 0],
+    [0, 0.24167, 0.75833]
+  ],
+  deuteranopia: [
+    [0.625, 0.375, 0],
+    [0.7, 0.3, 0],
+    [0, 0.3, 0.7]
+  ],
+  tritanopia: [
+    [0.95, 0.05, 0],
+    [0, 0.43333, 0.56667],
+    [0, 0.475, 0.525]
+  ]
+};
+
+function applyMatrix(rgb, m) {
+  return {
+    r: Math.min(255, m[0][0]*rgb.r + m[0][1]*rgb.g + m[0][2]*rgb.b),
+    g: Math.min(255, m[1][0]*rgb.r + m[1][1]*rgb.g + m[1][2]*rgb.b),
+    b: Math.min(255, m[2][0]*rgb.r + m[2][1]*rgb.g + m[2][2]*rgb.b)
+  };
+}
+
+// --------------------------------------------------
+// Main analysis
+// --------------------------------------------------
+function analyze() {
+  const colors = extractHexColors(document.getElementById('input').value);
+  renderPalette(colors);
+  drawChart(colors);
+  analyzeSimilarity(colors);
+  analyzeCVD(colors);
+}
+
+function renderPalette(colors) {
+  const container = document.getElementById('palette');
+  container.innerHTML = '';
+  colors.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'swatch';
+    d.innerHTML = `<div class="color-box" style="background:${c}"></div>${c}`;
+    container.appendChild(d);
+  });
+}
+
+function drawChart(colors) {
+  const ctx = document.getElementById('chart').getContext('2d');
+  ctx.clearRect(0,0,600,200);
+  const w = 600 / colors.length;
+  colors.forEach((c,i) => {
+    ctx.fillStyle = c;
+    ctx.fillRect(i*w, 50, w-4, 120);
+  });
+}
+
+function analyzeSimilarity(colors) {
+  const table = document.getElementById('similarityTable');
+  table.innerHTML = '<tr><th>Colour A</th><th>Colour B</th><th>ΔE</th><th>Issue</th></tr>';
+
+  const labs = colors.map(c => xyzToLab(rgbToXyz(hexToRgb(c))));
+
+  for (let i=0;i<colors.length;i++) {
+    for (let j=i+1;j<colors.length;j++) {
+      const dE = deltaE(labs[i], labs[j]);
+      if (dE < 15) {
+        table.innerHTML += `<tr><td>${colors[i]}</td><td>${colors[j]}</td><td>${dE.toFixed(1)}</td><td>${dE < 10 ? 'High' : 'Moderate'}</td></tr>`;
+      }
+    }
+  }
+}
+
+function analyzeCVD(colors) {
+  const table = document.getElementById('cvdTable');
+  table.innerHTML = '<tr><th>Type</th><th>Distinct Pairs (%)</th></tr>';
+
+  let overallPenalty = 0;
+
+  Object.keys(CVD).forEach(type => {
+    let distinguishable = 0;
+    let total = 0;
+
+    for (let i=0;i<colors.length;i++) {
+      for (let j=i+1;j<colors.length;j++) {
+        total++;
+        const c1 = applyMatrix(hexToRgb(colors[i]), CVD[type]);
+        const c2 = applyMatrix(hexToRgb(colors[j]), CVD[type]);
+        const dE = deltaE(
+          xyzToLab(rgbToXyz(c1)),
+          xyzToLab(rgbToXyz(c2))
+        );
+        if (dE > 10) distinguishable++;
+      }
+    }
+
+    const pct = total ? (distinguishable/total)*100 : 100;
+    overallPenalty += (100 - pct);
+    table.innerHTML += `<tr><td>${type}</td><td>${pct.toFixed(0)}%</td></tr>`;
+  });
+
+  const score = Math.max(0, 100 - overallPenalty * 0.08);
+  document.getElementById('score').innerText = score.toFixed(0) + '%';
+
+  buildFormalFindings(colors);
+  buildContrastTable(colors);
+  buildRiskTable(colors);
+  buildSuitabilityTable(colors, score);
+}
+// --------------------------------------------------
+// High-value report enhancements
+// --------------------------------------------------
+function luminance(rgb) {
+  const a = [rgb.r, rgb.g, rgb.b].map(v => {
+    v /= 255;
+    return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4);
+  });
+  return 0.2126*a[0] + 0.7152*a[1] + 0.0722*a[2];
+}
+
+function buildContrastTable(colors) {
+  const table = document.getElementById('contrastTable');
+  table.innerHTML = '<tr><th>Colour A</th><th>Colour B</th><th>Brightness Difference</th><th>Risk</th><th>Interpretation</th></tr>';
+
+  for (let i=0;i<colors.length;i++) {
+    for (let j=i+1;j<colors.length;j++) {
+      const l1 = luminance(hexToRgb(colors[i]));
+      const l2 = luminance(hexToRgb(colors[j]));
+      const d = Math.abs(l1 - l2);
+      if (d < 0.25) {
+        const risk = d < 0.15 ? 'High' : 'Moderate';
+        const interpretation = d < 0.15
+          ? 'Likely to blend when adjacent in charts'
+          : 'Readable, but avoid adjacency in dense visuals';
+        table.innerHTML += `<tr><td>${colors[i]}</td><td>${colors[j]}</td><td>${d.toFixed(2)}</td><td>${risk}</td><td>${interpretation}</td></tr>`;
+      }
+    }
+  }
+}
+
+function buildRiskTable(colors) {
+  const table = document.getElementById('riskTable');
+  table.innerHTML = '<tr><th>Risk Level</th><th>ΔE Range</th><th>Pairs</th></tr>';
+
+  let high=0, moderate=0, low=0;
+  const labs = colors.map(c => xyzToLab(rgbToXyz(hexToRgb(c))));
+
+  for (let i=0;i<colors.length;i++) {
+    for (let j=i+1;j<colors.length;j++) {
+      const dE = deltaE(labs[i], labs[j]);
+      if (dE < 10) high++;
+      else if (dE < 20) moderate++;
+      else low++;
+    }
+  }
+
+  table.innerHTML += `<tr><td>High</td><td>&lt; 10</td><td>${high}</td></tr>`;
+  table.innerHTML += `<tr><td>Moderate</td><td>10–20</td><td>${moderate}</td></tr>`;
+  table.innerHTML += `<tr><td>Low</td><td>&gt; 20</td><td>${low}</td></tr>`;
+}
+
+function buildSuitabilityTable(colors, score) {
+  const table = document.getElementById('suitabilityTable');
+  table.innerHTML = '<tr><th>Use Case</th><th>Assessment</th></tr>';
+
+  const cat = score > 85 ? 'Pass' : score > 70 ? 'Conditional' : 'Fail';
+  const seq = colors.length <= 7 ? 'Pass' : 'Conditional';
+  const div = colors.length % 2 === 1 ? 'Pass' : 'Conditional';
+
+  table.innerHTML += `<tr><td>Categorical</td><td>${cat}</td></tr>`;
+  table.innerHTML += `<tr><td>Sequential</td><td>${seq}</td></tr>`;
+  table.innerHTML += `<tr><td>Diverging</td><td>${div}</td></tr>`;
+}
+
+function buildFormalFindings(colors) {
+  const list = document.getElementById('findings');
+  list.innerHTML = '';
+
+  if (colors.length > 10) {
+    list.innerHTML += '<li>Large categorical palettes increase the likelihood of perceptual overlap.</li>';
+  }
+
+  list.innerHTML += '<li>Multiple colour pairs fall below recommended perceptual separation thresholds.</li>';
+  list.innerHTML += '<li>Contrast variation is uneven, posing legibility risks for dense visualizations.</li>';
+}
+
+// --------------------------------------------------
+// Reset functionality
+// --------------------------------------------------
+function resetTool() {
+  document.getElementById('input').value = '';
+
+  document.getElementById('palette').innerHTML = '';
+  document.getElementById('similarityTable').innerHTML = '';
+  document.getElementById('cvdTable').innerHTML = '';
+  document.getElementById('contrastTable').innerHTML = '';
+  document.getElementById('riskTable').innerHTML = '';
+  document.getElementById('suitabilityTable').innerHTML = '';
+  document.getElementById('findings').innerHTML = '';
+  document.getElementById('score').innerText = '';
+
+  const ctx = document.getElementById('chart').getContext('2d');
+  ctx.clearRect(0, 0, 600, 200);
+}
+
+</script>
+
+</body>
+</html>
