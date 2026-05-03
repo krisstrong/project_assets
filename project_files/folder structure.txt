@@ -1,0 +1,39 @@
+project-name/
+│
+├── 00_admin/
+│   ├── project_brief.docx
+│   ├── stakeholder_contacts.xlsx
+│   └── timeline.xlsx
+│
+├── 01_raw_data/
+│   ├── source1/
+│   └── source2/
+│       (never modify files here — treat as read-only)
+│
+├── 02_documentation/
+│   ├── data_dictionary.xlsx
+│   ├── source_systems.md
+│   └── assumptions_and_notes.md
+│
+├── 03_queries/
+│   ├── exploratory/
+│   ├── final/
+│   └── archive/
+│
+├── 04_working_data/
+│   ├── cleaned/
+│   └── transformed/
+│
+├── 05_analysis/
+│   ├── scripts/
+│   └── notebooks/
+│
+├── 06_outputs/
+│   ├── reports/
+│   ├── charts/
+│   └── exports/
+│
+└── 07_delivery/
+    ├── final_report.docx
+    ├── data_for_stakeholder.xlsx
+    └── README.md
