@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Color Palettes</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300&family=IBM+Plex+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --color-bg:           #F4F7FB;
+      --color-surface:      #FFFFFF;
+      --color-border:       #D4DDE8;
+      --color-border-light: #E8EFF6;
+
+      --color-text-primary:   #16263A;
+      --color-text-secondary: #4A647E;
+      --color-text-muted:     #7A96AB;
+
+      --color-accent:       #0F7B6C;
+      --color-accent-light: #E1F5EE;
+      --color-accent-dark:  #085041;
+
+      --color-blue:         #185FA5;
+      --color-blue-light:   #E6F1FB;
+      --color-blue-dark:    #0C447C;
+
+      --font-heading: 'Fraunces', Georgia, serif;
+      --font-body:    'IBM Plex Sans', system-ui, sans-serif;
+      --font-mono:    'IBM Plex Mono', 'Courier New', monospace;
+
+      --doc-width:  740px;
+      --radius-sm:  4px;
+      --radius-md:  8px;
+      --radius-lg:  12px;
+
+      --shadow-card: 0 1px 3px rgba(22,38,58,0.07), 0 4px 16px rgba(22,38,58,0.04);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      background-color: var(--color-bg);
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-weight: 400;
+      color: var(--color-text-secondary);
+      line-height: 1.75;
+      padding: 2.5rem 1.25rem;
+    }
+
+    .doc {
+      max-width: var(--doc-width);
+      margin: 0 auto;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .doc-header {
+      padding: 2.5rem 3rem 2rem;
+      border-bottom: 1px solid var(--color-border-light);
+      background: linear-gradient(135deg, #F0F6FF 0%, #E8F5F2 100%);
+    }
+
+    .doc-header .doc-eyebrow {
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .doc-header h1 {
+      font-family: var(--font-heading);
+      font-size: 2rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--color-text-primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .doc-header .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      font-size: 0.825rem;
+      color: var(--color-text-muted);
+    }
+
+    .doc-header .doc-meta span::before {
+      content: '';
+      display: inline-block;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--color-border);
+      margin-right: 0.4rem;
+      vertical-align: middle;
+    }
+    .doc-header .doc-meta span:first-child::before { display: none; }
+
+    .doc-body {
+      padding: 2.5rem 3rem;
+    }
+
+    h2 {
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      line-height: 1.3;
+      margin: 2.5rem 0 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--color-border-light);
+    }
+
+    h2:first-child { margin-top: 0; }
+
+    .palette-section { margin-bottom: 0.5rem; }
+
+    .swatch-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 0.75rem;
+    }
+
+    .swatch-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+      width: 66px;
+    }
+
+    .swatch-cell:hover {
+      background: var(--color-bg);
+      border-color: var(--color-border);
+    }
+
+    .swatch {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(22,38,58,0.1);
+      box-shadow: 0 1px 4px rgba(22,38,58,0.1);
+      transition: transform 0.18s, box-shadow 0.18s;
+      flex-shrink: 0;
+    }
+
+    .swatch-cell:hover .swatch {
+      transform: scale(1.12);
+      box-shadow: 0 4px 12px rgba(22,38,58,0.16);
+    }
+
+    .hex-label {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.02em;
+      color: var(--color-text-muted);
+      text-align: center;
+      text-transform: uppercase;
+      line-height: 1.3;
+    }
+
+    .swatch-cell:hover .hex-label {
+      color: var(--color-text-primary);
+    }
+
+    .doc-footer {
+      padding: 1.25rem 3rem;
+      border-top: 1px solid var(--color-border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--color-text-muted);
+      background: var(--color-bg);
+    }
+
+    .copied-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--color-text-primary);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      padding: 8px 18px;
+      border-radius: 99px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .copied-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .doc-header, .doc-body, .doc-footer { padding-left: 1.25rem; padding-right: 1.25rem; }
+    }
+
+    @media print {
+      body { background: white; padding: 0; }
+      .doc { border: none; box-shadow: none; border-radius: 0; }
+      .doc-header { background: white; }
+    }
+  </style>
+</head>
+<body>
+
+<article class="doc">
+
+  <header class="doc-header">
+    <p class="doc-eyebrow">Reference · Visualization</p>
+    <h1>Color Palettes</h1>
+    <div class="doc-meta">
+      <span>Seaborn / Matplotlib</span>
+      <span>Click any swatch to copy hex</span>
+    </div>
+  </header>
+
+  <div class="doc-body" id="palettes"></div>
+
+  <footer class="doc-footer">
+    <span>Color Palettes Reference</span>
+    <span>May 2026</span>
+  </footer>
+
+</article>
+
+<div class="copied-toast" id="toast"></div>
+
+<script>
+const palettes = [
+  { name: "Tab10",      colors: ["#1f77b4","#ff7f0e","#2ca02c","#d62728","#9467bd","#8c564b","#e377c2","#7f7f7f","#bcbd22","#17becf"] },
+  { name: "Deep",       colors: ["#4c72b0","#dd8452","#55a868","#c44e52","#8172b3","#937860","#da8bc3","#8c8c8c","#ccb974","#64b5cd"] },
+  { name: "Muted",      colors: ["#4878d0","#ee854a","#6acc64","#d65f5f","#956cb4","#8c613c","#dc7ec0","#797979","#d5bb67","#82c6e2"] },
+  { name: "Pastel",     colors: ["#a1c9f4","#ffb482","#8de5a1","#ff9f9b","#d0bbff","#debb9b","#fab0e4","#cfcfcf","#fffea3","#b9f2f0"] },
+  { name: "Dark",       colors: ["#001c7f","#b1400d","#12711c","#8c0800","#591e71","#592f0d","#a23582","#3c3c3c","#b8850a","#006374"] },
+  { name: "Colorblind", colors: ["#0173b2","#de8f05","#029e73","#d55e00","#cc78bc","#ca9161","#fbafe4","#949494","#ece133","#56b4e9"] },
+  { name: "Set1",       colors: ["#e41a1c","#377eb8","#4daf4a","#984ea3","#ff7f00","#ffff33","#a65628","#f781bf","#999999"] },
+  { name: "Set2",       colors: ["#66c2a5","#fc8d62","#8da0cb","#e78ac3","#a6d854","#ffd92f","#e5c494","#b3b3b3"] },
+  { name: "Set3",       colors: ["#8dd3c7","#ffffb3","#bebada","#fb8072","#80b1d3","#fdb462","#b3de69","#fccde5","#d9d9d9","#bc80bd","#ccebc5","#ffed6f"] },
+  { name: "Paired",     colors: ["#a6cee3","#1f78b4","#b2df8a","#33a02c","#fb9a99","#e31a1c","#fdbf6f","#ff7f00","#cab2d6","#6a3d9a","#ffff99","#b15928"] },
+  { name: "Classic 10", colors: ["#4E79A7","#F28E2B","#E15759","#76B7B2","#59A14F","#EDC949","#AF7AA1","#FF9DA7","#9C755F","#BAB0AC"] },
+];
+
+const container = document.getElementById('palettes');
+const toast = document.getElementById('toast');
+let toastTimeout;
+
+palettes.forEach(palette => {
+  const section = document.createElement('div');
+  section.className = 'palette-section';
+
+  const heading = document.createElement('h2');
+  heading.textContent = palette.name;
+  section.appendChild(heading);
+
+  const grid = document.createElement('div');
+  grid.className = 'swatch-grid';
+
+  palette.colors.forEach(hex => {
+    const cell = document.createElement('div');
+    cell.className = 'swatch-cell';
+    cell.title = `Copy ${hex.toUpperCase()}`;
+
+    const swatch = document.createElement('div');
+    swatch.className = 'swatch';
+    swatch.style.backgroundColor = hex;
+
+    const label = document.createElement('div');
+    label.className = 'hex-label';
+    label.textContent = hex.toUpperCase();
+
+    cell.appendChild(swatch);
+    cell.appendChild(label);
+    cell.addEventListener('click', () => copyHex(hex));
+    grid.appendChild(cell);
+  });
+
+  section.appendChild(grid);
+  container.appendChild(section);
+});
+
+function copyHex(hex) {
+  navigator.clipboard.writeText(hex.toUpperCase()).then(() => {
+    clearTimeout(toastTimeout);
+    toast.textContent = `Copied ${hex.toUpperCase()}`;
+    toast.classList.add('show');
+    toastTimeout = setTimeout(() => toast.classList.remove('show'), 1800);
+  });
+}
+</script>
+
+</body>
+</html>
